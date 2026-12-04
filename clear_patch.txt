@@ -1,0 +1,27 @@
+1. INSIDE Calculator(), after const add = () => {...} , add this:
+
+  const clearAllFields = () => {
+    Alert.alert('Clear all fields?', 'This will clear everything you typed in this form.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Clear', style: 'destructive', onPress: () => {
+        setForm(defaults(type, units));
+        setStockInput((prev) => ({ ...prev, [units]: SYSTEMS[units].defaultStock }));
+        setLapInput((prev) => ({ ...prev, [units]: SYSTEMS[units].defaultLap }));
+      }},
+    ]);
+  };
+
+2. AFTER your Calculate button, add this button:
+
+  <Pressable style={styles.clearButton} onPress={clearAllFields}>
+    <Text style={styles.clearButtonText}>Clear All Fields</Text>
+  </Pressable>
+
+Your Calculate button stays as it is:
+  <Pressable style={styles.button} onPress={add}><Text style={styles.buttonText}>Calculate & View Total</Text></Pressable>
+
+3. ADD this style at end of StyleSheet:
+
+  clearButton: { backgroundColor: '#fff', padding: 14, borderRadius: 10, alignItems: 'center', marginVertical: 4, borderWidth: 1, borderColor: '#c62828' },
+  clearButtonText: { color: '#c62828', fontWeight: '700', fontSize: 15 },
+
