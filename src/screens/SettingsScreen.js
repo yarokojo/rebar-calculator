@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { THEMES, useTheme } from '../theme/themes';
 import { BackupScreen } from './BackupScreen';
@@ -56,7 +56,12 @@ export function Settings({ visible, onClose, isPro, setProStatus, onApplySavedPr
             ))}
           </View>
           <Pressable style={styles.button} onPress={onClose}><Text style={styles.buttonText}>Back to calculator</Text></Pressable>
-        </ScrollView>
+        
+      <Pressable style={styles.row} onPress={() => Linking.openURL("https://yarokojo.github.io/rebar-calculator/privacy.html")}>
+        <Text style={styles.label}>Privacy Policy</Text>
+        <Text style={styles.hint}>View online</Text>
+      </Pressable>
+</ScrollView>
       </SafeAreaView></SafeAreaProvider>
     </Modal>
   );
