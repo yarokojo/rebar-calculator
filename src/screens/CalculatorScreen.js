@@ -87,12 +87,15 @@ export function Calculator() {
     setLapInput((prev) => ({ ...prev, [units]: '' }));
   };
 
-  const clearAllFields = () =>
-    Alert.alert('Clear project?', `Project "${project.name}": ${membersText(items.length)} saved`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Empty this project', style: 'destructive', onPress: () => { emptyBoxes(); setItems([]); setPrice({}); setCosts({}); } },
-    ]);
+  const clearFieldsOnly = () => {
+    emptyBoxes();
+  };
 
+  const clearProject = () =>
+    Alert.alert('Clear project?', `Remove all members, prices, and costs in "${project.name}"?`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Clear project', style: 'destructive', onPress: () => { setItems([]); setPrice({}); setCosts({}); setActiveScreen('calculator'); } },
+    ]);
   const removeItem = (id) => setItems((l) => l.filter((i) => i.id !== id));
   const clearAll = () => Alert.alert('Clear all items?', 'Remove every calculated member?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Clear all', style: 'destructive', onPress: () => { setItems([]); setActiveScreen('calculator'); } }]);
 
@@ -132,7 +135,7 @@ export function Calculator() {
       <TotalSummaryScreen
         costs={project.costs || {}} setCosts={setCosts} units={units} projectName={project.name}
         warning={warning} items={lappedItems} summary={summary} price={price} setPrice={setPrice}
-        onRemoveItem={removeItem} onClearAll={clearAll} onBackToCalculator={() => setActiveScreen('calculator')}
+        onRemoveItem={removeItem} onClearAll={clearAll} onClearProject={clearProject} onBackToCalculator={() => setActiveScreen('calculator')}
         showLength={showLength} showWeight={(kg, u = units) => showWeight(kg, u)}
       />
     );
@@ -154,7 +157,7 @@ export function Calculator() {
               <Text style={styles.summaryTopBtnText}>Total ({totalBars})</Text>
             </Pressable>
           )}
-          <Pressable style={styles.clearTopBtn} onPress={clearAllFields}>
+          <Pressable style={styles.clearTopBtn} onPress={clearFieldsOnly}>
             <Text style={styles.clearTopBtnText}>Clear</Text>
           </Pressable>
         </View>
@@ -209,7 +212,7 @@ export function Calculator() {
       </View>
 
       <MemberForm type={type} units={units} form={form} setForm={setForm} />
-      <Pressable style={styles.clearButton} onPress={clearAllFields}><Text style={styles.clearButtonText}>Clear All Fields</Text></Pressable>
+      <Pressable style={styles.clearButton} onPress={clearFieldsOnly}><Text style={styles.clearButtonText}>Clear All Fields</Text></Pressable>
       <Pressable style={styles.button} onPress={add}><Text style={styles.buttonText}>Calculate & View Total</Text></Pressable>
       {items.length > 0 && (
         <Pressable style={styles.secondaryButton} onPress={() => setActiveScreen('summary')}>

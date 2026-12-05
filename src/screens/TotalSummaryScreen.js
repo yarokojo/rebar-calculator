@@ -10,7 +10,7 @@ import { estimateCost } from '../logic/cost';
 import { money, readAmount, rodsText } from '../logic/format';
 import { useTheme } from '../theme/themes';
 
-export function TotalSummaryScreen({ costs, setCosts, units, projectName, warning, items, summary, price, setPrice, onRemoveItem, onClearAll, onBackToCalculator, showLength, showWeight }) {
+export function TotalSummaryScreen({ costs, setCosts, units, projectName, warning, items, summary, price, setPrice, onRemoveItem, onClearAll, onClearProject, onBackToCalculator, showLength, showWeight }) {
   const { styles } = useTheme();
   const [showEngineer, setShowEngineer] = useState(false);
   const [showCuts, setShowCuts] = useState(false);
@@ -107,7 +107,10 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
 
         <View style={[styles.between, { alignItems: 'center', marginTop: 18, marginBottom: 8 }]}>
           <Text style={[styles.groupHeader, { marginTop: 0, marginBottom: 0 }]}>Included Members ({items.length})</Text>
-          <Pressable onPress={onClearAll} hitSlop={10}><Text style={styles.remove}>Clear all</Text></Pressable>
+          <View style={{ flexDirection: "row", gap: 14 }}>
+              <Pressable onPress={onClearAll} hitSlop={10}><Text style={styles.remove}>Clear members</Text></Pressable>
+              {onClearProject && <Pressable onPress={onClearProject} hitSlop={10}><Text style={styles.remove}>Clear project</Text></Pressable>}
+            </View>
         </View>
         {items.map((item, index) => (
           <View key={item.id} style={styles.card}>
