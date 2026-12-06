@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Calculator } from './src/screens/CalculatorScreen';
 import { makeStyles } from './src/theme/styles';
 import { THEMES, THEME_KEY, ThemeContext } from './src/theme/themes';
+import { RebarProProvider } from './src/pro/RebarProContext';
 
 export default function App() {
   const [themeKey, setTheme] = useState('sunset');
@@ -19,13 +20,14 @@ export default function App() {
   const styles = makeStyles(theme);
   return (
     <ThemeContext.Provider value={{ styles, theme, themeKey, setThemeKey }}>
-      <SafeAreaProvider>
-        <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} backgroundColor={theme.bg} />
-        <SafeAreaView style={styles.screen}>
-          <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding"><Calculator /></KeyboardAvoidingView>
-        </SafeAreaView>
-      </SafeAreaProvider>
+      <RebarProProvider>
+        <SafeAreaProvider>
+          <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} backgroundColor={theme.bg} />
+          <SafeAreaView style={styles.screen}>
+            <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding"><Calculator /></KeyboardAvoidingView>
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </RebarProProvider>
     </ThemeContext.Provider>
   );
 }
-// END OF FILE

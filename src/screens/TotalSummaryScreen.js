@@ -5,6 +5,8 @@ import { CostEstimate } from '../components/CostEstimate';
 import { CuttingList } from '../components/CuttingList';
 import { QuoteModal } from '../components/QuoteModal';
 import { RebarVisualPreview } from '../components/RebarVisualPreview';
+import { RebarProModal } from '../pro/RebarProModal';
+import { useRebarPro } from '../pro/RebarProContext';
 import { upgrade } from '../logic/calculate';
 import { estimateCost } from '../logic/cost';
 import { money, readAmount, rodsText } from '../logic/format';
@@ -12,6 +14,8 @@ import { useTheme } from '../theme/themes';
 
 export function TotalSummaryScreen({ costs, setCosts, units, projectName, warning, items, summary, price, setPrice, onRemoveItem, onClearAll, onClearProject, onBackToCalculator, showLength, showWeight }) {
   const { styles } = useTheme();
+  const { isPro, reloadOfflinePro } = useRebarPro();
+  const [showProModal, setShowProModal] = useState(false);
   const [showEngineer, setShowEngineer] = useState(false);
   const [showCuts, setShowCuts] = useState(false);
   const [showCost, setShowCost] = useState(false);
@@ -24,6 +28,14 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
   const buyKg = summary.reduce((sum, s) => sum + s.buyKg, 0);
   const estimate = estimateCost(summary, price, costs, units);
   const shopText = summary.map((s) => `${s.bars} ${s.bar.name}`).join(' and ');
+
+  const openProOr = (action) => {
+    if (!isPro) {
+      setShowProModal(true);
+      return;
+    }
+    action();
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -56,7 +68,11 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
           <View style={styles.heroRow}>
             <View style={styles.heroStat}><Text style={styles.heroLabel}>TOTAL STOCK RODS</Text><Text style={styles.heroValue}>{totalBars}</Text><Text style={styles.heroSub}>bars to buy</Text></View>
             <View style={styles.heroDivider} />
-            <View style={styles.heroStat}><Text style={styles.heroLabel}>ESTIMATED COST</Text><Text style={styles.heroValue}>{money(estimate.total)}</Text><Text style={styles.heroSub}>{estimate.missing.length ? 'some prices missing' : 'full estimate'}</Text></View>
+            <Pressable style={styles.heroStat} onPress={() => openProOr(() => setShowCost(true))}>
+              <Text style={styles.heroLabel}>QUOTATION TOTAL</Text>
+              <Text style={styles.heroValue}>{isPro ? money(estimate.total) : 'Pro 🔒'}</Text>
+              <Text style={styles.heroSub}>{!isPro ? 'Tap to unlock' : estimate.missing.length ? 'some prices missing' : 'full estimate'}</Text>
+            </Pressable>
           </View>
           <View style={styles.heroWeightRow}>
             <View style={styles.weightChip}><Text style={styles.weightChipLabel}>Weight to buy</Text><Text style={styles.weightChipValue}>{showWeight(buyKg)}</Text></View>
@@ -64,19 +80,31 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
           </View>
         </View>
 
-        <Pressable style={styles.button} onPress={() => setShowQuote(true)}>
-          <Text style={styles.buttonText}>Create Client Quotation</Text>
+        <Pressable style={styles.button} onPress={() => openProOr(() => setShowQuote(true))}>
+          <Text style={styles.buttonText}>{isPro ? 'Create Client Quotation & PDF' : 'Create Client Quotation & PDF 🔒'}</Text>
         </Pressable>
 
-        <Pressable style={styles.engineerToggle} onPress={() => setShowCost(!showCost)}>
-          <Text style={styles.engineerToggleText}>{showCost ? 'Hide Full Cost Estimate ▲' : 'Enter Prices & Full Cost ▼'}</Text>
+        <Pressable style={styles.engineerToggle} onPress={() => openProOr(() => setShowCost(!showCost))}>
+          <Text style={styles.engineerToggleText}>
+            {!isPro
+              ? 'Enter Prices & Full Cost 🔒'
+              : showCost
+              ? 'Hide Full Cost Estimate ▲'
+              : 'Enter Prices & Full Cost ▼'}
+          </Text>
         </Pressable>
-        {showCost && <CostEstimate summary={summary} price={price} setPrice={setPrice} costs={costs} setCosts={setCosts} units={units} projectName={projectName} />}
+        {isPro && showCost && <CostEstimate summary={summary} price={price} setPrice={setPrice} costs={costs} setCosts={setCosts} units={units} projectName={projectName} />}
 
-        <Pressable style={styles.engineerToggle} onPress={() => setShowConcrete(!showConcrete)}>
-          <Text style={styles.engineerToggleText}>{showConcrete ? 'Hide Concrete & Formwork ▲' : 'Concrete & Formwork Estimate ▼'}</Text>
+        <Pressable style={styles.engineerToggle} onPress={() => openProOr(() => setShowConcrete(!showConcrete))}>
+          <Text style={styles.engineerToggleText}>
+            {!isPro
+              ? 'Concrete & Formwork Estimate 🔒'
+              : showConcrete
+              ? 'Hide Concrete & Formwork ▲'
+              : 'Concrete & Formwork Estimate ▼'}
+          </Text>
         </Pressable>
-        {showConcrete && <ConcreteFormworkEstimate items={items} />}
+        {isPro && showConcrete && <ConcreteFormworkEstimate items={items} />}
 
         <Pressable style={styles.engineerToggle} onPress={() => setShowEngineer(!showEngineer)}>
           <Text style={styles.engineerToggleText}>{showEngineer ? 'Hide Engineer Details ▲' : 'Show Engineer Details ▼'}</Text>
@@ -94,7 +122,7 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
                   <Text style={styles.priceLabel}>Price per {s.bar.name} rod (GH₵)</Text>
                   <TextInput style={[styles.input, { marginBottom: 0 }]} keyboardType="decimal-pad" placeholder="0.00" value={priceOf(s)} onChangeText={(text) => setPrice((p) => ({ ...p, [s.bar.name]: text }))} />
                 </View>
-                <View style={styles.lineTotalBox}><Text style={styles.priceLabel}>Subtotal</Text><Text style={styles.lineTotalValue}>GH₵{(s.bars * unitPrice).toFixed(2)}</Text></View>
+                <View style={styles.lineTotalBox}><Text style={styles.priceLabel}>Subtotal</Text><Text style={styles.lineTotalValue}>{isPro ? `GH₵${(s.bars * unitPrice).toFixed(2)}` : 'Pro 🔒'}</Text></View>
               </View>
             </View>
           );
@@ -108,9 +136,9 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
         <View style={[styles.between, { alignItems: 'center', marginTop: 18, marginBottom: 8 }]}>
           <Text style={[styles.groupHeader, { marginTop: 0, marginBottom: 0 }]}>Included Members ({items.length})</Text>
           <View style={{ flexDirection: "row", gap: 14 }}>
-              <Pressable onPress={onClearAll} hitSlop={10}><Text style={styles.remove}>Clear members</Text></Pressable>
-              {onClearProject && <Pressable onPress={onClearProject} hitSlop={10}><Text style={styles.remove}>Clear project</Text></Pressable>}
-            </View>
+            <Pressable onPress={onClearAll} hitSlop={10}><Text style={styles.remove}>Clear members</Text></Pressable>
+            {onClearProject && <Pressable onPress={onClearProject} hitSlop={10}><Text style={styles.remove}>Clear project</Text></Pressable>}
+          </View>
         </View>
         {items.map((item, index) => (
           <View key={item.id} style={styles.card}>
@@ -129,15 +157,23 @@ export function TotalSummaryScreen({ costs, setCosts, units, projectName, warnin
         <Pressable style={[styles.button, { marginTop: 18 }]} onPress={onBackToCalculator}><Text style={styles.buttonText}>+ Add Another Member</Text></Pressable>
       </>)}
 
-      <QuoteModal
-        visible={showQuote}
-        onClose={() => setShowQuote(false)}
-        projectName={projectName}
-        items={items}
-        summary={summary}
-        price={price}
-        costs={costs}
-        units={units}
+      {isPro && (
+        <QuoteModal
+          visible={showQuote}
+          onClose={() => setShowQuote(false)}
+          projectName={projectName}
+          items={items}
+          summary={summary}
+          price={price}
+          costs={costs}
+          units={units}
+        />
+      )}
+
+      <RebarProModal
+        visible={showProModal}
+        onClose={() => setShowProModal(false)}
+        onUnlocked={reloadOfflinePro}
       />
     </ScrollView>
   );

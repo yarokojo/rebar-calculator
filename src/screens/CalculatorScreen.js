@@ -4,6 +4,7 @@ import { Alert, BackHandler, Pressable, ScrollView, Text, View } from 'react-nat
 import { MemberForm } from '../components/MemberForm';
 import { StockSettings } from '../components/StockSettings';
 import { usePro } from '../hooks/usePro';
+import { RebarProModal } from '../pro/RebarProModal';
 import { useProjects } from '../hooks/useProjects';
 import { applyLaps, calculate, readStockAndLap, summarise } from '../logic/calculate';
 import { convertForm, convertSetting } from '../logic/convert';
@@ -14,12 +15,14 @@ import { useTheme } from '../theme/themes';
 import { Projects } from './ProjectsScreen';
 import { Settings } from './SettingsScreen';
 import { TotalSummaryScreen } from './TotalSummaryScreen';
+import { AppLogo } from '../components/AppLogo';
 
 export const SAVE_KEY = 'rebar_estimate';
 
 export function Calculator() {
   const { styles, theme } = useTheme();
-  const { isPro, setProStatus } = usePro();
+  const { isPro, setProStatus, reloadOfflinePro } = usePro();
+  const [showProModal, setShowProModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [units, setUnits] = useState('imperial');
   const [type, setType] = useState('Slab');
@@ -74,7 +77,7 @@ export function Calculator() {
   const selectMember = (name) => {
     if (name === type) return;
     if (!isPro && PRO_MEMBERS.includes(name)) {
-      Alert.alert('Pro Member', `${name} is a Pro feature. Unlock Pro in Settings to use ${name}.`);
+      setShowProModal(true);
       return;
     }
     setType(name);
@@ -145,7 +148,7 @@ export function Calculator() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={{ marginBottom: 12 }}>
         <View style={styles.titleRow}>
-          <Text style={[styles.heading, { color: theme.ink }]}>Rebar Estimator</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}><AppLogo /><Text style={[styles.heading, { color: theme.ink, flexShrink: 1 }]}>Rebar Estimator</Text></View>
           <Pressable style={styles.settingsButton} hitSlop={8} onPress={() => setShowSettings(true)}>
             <Text style={styles.white}>⚙ Settings</Text>
           </Pressable>
@@ -189,9 +192,8 @@ export function Calculator() {
           </Pressable>
         ))}
       </View>
-
       <StockSettings units={units} stockInput={stockInput} lapInput={lapInput} setStockInput={setStockInput} setLapInput={setLapInput} />
-      {!!warning && <Text style={styles.warning}>{warning}</Text>}
+      {warning ? <Text style={styles.warning}>{warning}</Text> : null}
 
       <View style={[styles.tabs, { flexWrap: 'wrap' }]}>
         {Object.keys(FIELDS).map((name) => {
@@ -200,10 +202,15 @@ export function Calculator() {
           return (
             <Pressable
               key={name}
-              style={[styles.tab, { flexBasis: '30%', flexGrow: 1 }, active && styles.tabOn]}
+              style={[
+                styles.tab, 
+                { flexBasis: '30%', flexGrow: 1 }, 
+                active && styles.tabOn,
+                locked && styles.tabLocked
+              ]}
               onPress={() => selectMember(name)}
             >
-              <Text style={[styles.tabText, active && styles.white]}>
+              <Text style={[styles.tabText, active && styles.white, locked && styles.lockedText]}>
                 {name}{locked ? ' 🔒' : ''}
               </Text>
             </Pressable>
@@ -214,11 +221,16 @@ export function Calculator() {
       <MemberForm type={type} units={units} form={form} setForm={setForm} />
       <Pressable style={styles.clearButton} onPress={clearFieldsOnly}><Text style={styles.clearButtonText}>Clear All Fields</Text></Pressable>
       <Pressable style={styles.button} onPress={add}><Text style={styles.buttonText}>Calculate & View Total</Text></Pressable>
-      {items.length > 0 && (
+      {items.length > 0 ? (
         <Pressable style={styles.secondaryButton} onPress={() => setActiveScreen('summary')}>
-          <Text style={styles.secondaryButtonText}>View Total Order ({items.length} {items.length === 1 ? 'member' : 'members'} · {totalBars} rods)</Text>
+          <Text style={styles.secondaryButtonText}>View Total Order ({items.length} {items.length === 1 ? 'element' : 'elements'} · {totalBars} rods)</Text>
         </Pressable>
-      )}
+      ) : null}
+      <RebarProModal
+        visible={showProModal}
+        onClose={() => setShowProModal(false)}
+        onUnlocked={reloadOfflinePro}
+      />
     </ScrollView>
   );
 }

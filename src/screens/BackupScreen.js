@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ProGate } from '../pro/ProGate';
 import { useTheme } from '../theme/themes';
 
 export function BackupScreen({ visible, onClose, onRestored }) {
@@ -39,25 +40,27 @@ export function BackupScreen({ visible, onClose, onRestored }) {
         <SafeAreaView style={styles.screen}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <Text style={styles.heading}>Backup & Restore</Text>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Export All Projects & Prices</Text>
-              <Text style={styles.hint}>Save a copy of all your projects, saved rod prices, and settings to WhatsApp, Email, or Notes.</Text>
-              <Pressable style={styles.button} onPress={exportBackup}><Text style={styles.buttonText}>Export Backup</Text></Pressable>
-            </View>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Restore from Backup</Text>
-              <Text style={styles.hint}>Paste your previously exported backup text below:</Text>
-              <TextInput
-                style={[styles.input, { minHeight: 100, textAlignVertical: 'top' }]}
-                multiline
-                value={importJson}
-                onChangeText={setImportJson}
-                placeholder='{"rebar_estimate": "..."}'
-                placeholderTextColor="#9CA3AF"
-              />
-              <Pressable style={styles.secondaryButton} onPress={restoreBackup}><Text style={styles.secondaryButtonText}>Restore Data</Text></Pressable>
-            </View>
-            <Pressable style={styles.secondaryButton} onPress={onClose}><Text style={styles.secondaryButtonText}>Close</Text></Pressable>
+            <ProGate featureLabel="Project Backup & Restore">
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Export All Projects & Prices</Text>
+                <Text style={styles.hint}>Save a copy of all your projects, saved rod prices, and settings to WhatsApp, Email, or Notes.</Text>
+                <Pressable style={styles.button} onPress={exportBackup}><Text style={styles.buttonText}>Export Backup</Text></Pressable>
+              </View>
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Restore from Backup</Text>
+                <Text style={styles.hint}>Paste your previously exported backup text below:</Text>
+                <TextInput
+                  style={[styles.input, { minHeight: 100, textAlignVertical: 'top' }]}
+                  multiline
+                  value={importJson}
+                  onChangeText={setImportJson}
+                  placeholder='{"rebar_estimate": "..."}'
+                  placeholderTextColor="#9CA3AF"
+                />
+                <Pressable style={styles.secondaryButton} onPress={restoreBackup}><Text style={styles.secondaryButtonText}>Restore Data</Text></Pressable>
+              </View>
+            </ProGate>
+            <Pressable style={[styles.secondaryButton, { marginTop: 12 }]} onPress={onClose}><Text style={styles.secondaryButtonText}>Close</Text></Pressable>
           </ScrollView>
         </SafeAreaView>
       </SafeAreaProvider>
